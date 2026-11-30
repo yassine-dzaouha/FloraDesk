@@ -79,7 +79,46 @@
                     </div>
                 </div>
                         
+                <div id="meteo" class="flex flex-col gap-4 rounded-3xl bg-green-950 p-6 text-white lg:col-span-2">
+                    <h2 id="t-wx" class="text-base font-bold text-green-200">Météo de la ferme</h2>
+                    <div id="weather-form" class="flex gap-2">
+                        <input id="city-input" type="text" placeholder="Rechercher une ville (Agadir, Rabat…)"
+                            class="h-11 min-w-0 flex-1 rounded-xl border border-green-800 bg-green-900 px-3 text-sm text-white placeholder:text-green-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+                    </div>
 
+                    <div id="weather-loader" role="status" class="hidden rounded-xl bg-green-900 px-3 py-3 text-sm font-semibold text-green-200">Chargement de la météo…</div>
+                    <div id="weather-error" role="alert" class="hidden rounded-xl bg-red-100 px-3 py-3 text-sm font-semibold text-red-800">Ville introuvable ou réseau indisponible. Vérifiez l’orthographe et réessayez.</div>
+
+                    <div id="weather-result" class="flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div id="wx-temp" class="text-6xl font-extrabold leading-none tracking-tighter">22°C</div>
+                                <div id="wx-desc" class="mt-2 text-base text-green-200">Rabat · Ciel dégagé</div>
+                            </div>
+                            <svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="4.5" fill="#fde047"/>
+                                <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+                            </svg>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 text-xs text-green-200">
+                            <div class="rounded-xl bg-green-900 p-3">Vent<span id="wx-wind" class="mt-0.5 block text-lg text-white">12 km/h</span></div>
+                            <div class="rounded-xl bg-green-900 p-3">Pluie<span id="wx-rain" class="mt-0.5 block text-lg text-white">0 mm</span></div>
+                            <div class="rounded-xl bg-green-900 p-3">Humidité<span id="wx-hum" class="mt-0.5 block text-lg text-white">58 %</span></div>
+                        </div>
+
+                        <div id="wx-forecast" class="grid grid-cols-3 gap-2 text-center text-xs text-green-200">
+                            <div>Mar<span class="block text-base text-white">23°</span>0 mm</div>
+                            <div>Mer<span class="block text-base text-white">20°</span>3 mm</div>
+                            <div>Jeu<span class="block text-base text-white">19°</span>6 mm</div>
+                        </div>
+
+                        <div id="wx-tip" class="flex items-center gap-2 rounded-xl bg-green-100 px-3 py-3 text-sm font-semibold text-green-900">
+                            <i class="fa-solid fa-droplet"></i>
+                            <span>Parfait pour l'arrosage : arrosez tôt le matin.</span>
+                        </div>
+                    </div>
+                </div>
             </section>
             
         </main>
