@@ -1,8 +1,9 @@
-import { loadPlants } from "./getData.js";
+import { appendCatExpo, loadPlants } from "./getData.js";
 
 let plants = []; 
 
 // select all elements needed 
+const dialog = document.getElementById('plant-dialog');
 const plants_count = document.getElementById("plants-count");
 const empty_state = document.getElementById("empty-state");
 const plants_articles = document.getElementById("plants-articles");
@@ -19,6 +20,8 @@ const errSci = document.getElementById("err-sci");
 const errQty = document.getElementById("err-qty");
 const errPrice = document.getElementById("err-price");
 const errImage = document.getElementById("err-image");
+const categoryFilter = document.getElementById("category-filter");
+
 
 function createElem(tag, className = "", value=""){
     let elem = document.createElement(tag);
@@ -76,7 +79,7 @@ function createPlantCard(plant) {
 
 function showPlants(plants){
     plants_count.textContent = `${plants.length} plantes`
-
+    plants_articles.textContent = "";
     if(!plants.length){
         empty_state.hidden = false;
         return
@@ -91,9 +94,9 @@ function showPlants(plants){
     });
 }
 
-function validation(){
+function formInputsvalidate(){
     const borderRed = "border-red-600";
-    let valid = false;
+    let valid = true;
     nameInput.addEventListener("input" , ()=>{
         const reg = /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{1,49}$/;
         if(!reg.test(nameInput.value.trim())) {
@@ -161,35 +164,68 @@ function validation(){
         else {
             errImage.textContent = "";
             imageInput.classList.remove(borderRed);
+            valid = true;
         }
+
     });
+    return valid;
+}
+
+function validation(){
+    
+    const borderRed = "border-red-600";
+    let valid = formInputsvalidate();
+
+    if(!nameInput.value.trim()){
+        errName.textContent = "chomp obligatoire !"
+        nameInput.classList.add(borderRed);
+        valid = false;
+    }
+
+    if(!nameSciInput.value.trim()){
+        errSci.textContent = "chomp obligatoire !"
+        nameSciInput.classList.add(borderRed);
+        valid = false;
+    }
+
+    if(!qtyInput.value.trim()){
+        errQty.textContent = "chomp obligatoire !"
+        qtyInput.classList.add(borderRed);
+        valid = false;
+    }
+
+    if(!priceInput.value.trim()){
+        errPrice.textContent = "chomp obligatoire !"
+        priceInput.classList.add(borderRed);
+        valid = false;
+    }
 
     return valid;
 }
 
-function addPlant(){
-    if(!validation()){
-        document.querySelectorAll('[role="error"]').forEach((msg)=>{
-            console.log(msg)
-            msg.textContent = "champ obligatoire";
-        });
-        return ;
-    }
 
-}
+
 
 async function init(){
-
-    try{
+    try {
         plants = await loadPlants();
-    }catch(error){
+    } catch(error){
         console.log(error);
     }
+
+    await appendCatExpo();
+
+    appendFilterCats()
+
     showPlants(plants);
+
+    formInputsvalidate();
+
     form.addEventListener("submit" ,(event)=>{
         event.preventDefault();
         addPlant();
-    })
+        showPlants(plants);
+    });
 }
 
 init();
