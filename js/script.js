@@ -2,6 +2,24 @@ import { loadPlants } from "./getData.js";
 
 let plants = []; 
 
+// select all elements needed 
+const plants_count = document.getElementById("plants-count");
+const empty_state = document.getElementById("empty-state");
+const plants_articles = document.getElementById("plants-articles");
+const nameInput = document.getElementById("name");
+const nameSciInput = document.getElementById("sci");
+const categoryInput = document.getElementById("category");
+const expoInput = document.getElementById("expo");
+const qtyInput = document.getElementById("qty");
+const priceInput = document.getElementById("price");
+const imageInput = document.getElementById("image");
+const form = document.getElementById("plant-form");
+const errName = document.getElementById("err-name");
+const errSci = document.getElementById("err-sci");
+const errQty = document.getElementById("err-qty");
+const errPrice = document.getElementById("err-price");
+const errImage = document.getElementById("err-image");
+
 function createElem(tag, className = "", value=""){
     let elem = document.createElement(tag);
     elem.className = className;
@@ -57,9 +75,6 @@ function createPlantCard(plant) {
 }
 
 function showPlants(plants){
-    const plants_count = document.getElementById("plants-count");
-    const empty_state = document.getElementById("empty-state");
-    const plants_articles = document.getElementById("plants-articles");
     plants_count.textContent = `${plants.length} plantes`
 
     if(!plants.length){
@@ -76,17 +91,105 @@ function showPlants(plants){
     });
 }
 
+function validation(){
+    const borderRed = "border-red-600";
+    let valid = false;
+    nameInput.addEventListener("input" , ()=>{
+        const reg = /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{1,49}$/;
+        if(!reg.test(nameInput.value.trim())) {
+            errName.textContent = "Nom invalide (2 à 50 lettres, espaces et tirets autorisés)."
+            nameInput.classList.add(borderRed);
+            valid = false;
+        }
+        else {
+            errName.textContent = "";
+            nameInput.classList.remove(borderRed);
+            valid = true;
+        }
+    });
+
+    nameSciInput.addEventListener("input" , ()=>{
+        const reg = /^[A-Za-z][A-Za-z' -]{1,49}$/;
+        if(!reg.test(nameSciInput.value.trim())) {
+            errSci.textContent = "Nom scientifique invalide (2 à 50 lettres, espaces et tirets autorisés)."
+            nameSciInput.classList.add(borderRed);
+            valid = false;
+        }
+        else {
+            errSci.textContent = "";
+            nameSciInput.classList.remove(borderRed);
+            valid = true;
+        }
+    });
+
+    qtyInput.addEventListener("input" , ()=>{
+        const reg = /^\d{1,5}$/;
+        if(!reg.test(qtyInput.value.trim())) {
+            errQty.textContent = "Quantité invalide (entier positif ou nul, ex. 12)."
+            qtyInput.classList.add(borderRed);
+            valid = false;
+        }
+        else {
+            errQty.textContent = "";
+            qtyInput.classList.remove(borderRed);
+            valid = true;
+        }
+    });
 
 
+    priceInput.addEventListener("input" , ()=>{
+        const reg = /^(?!0+(\.0+)?$)\d{1,6}(\.\d{1,2})?$/;
+        if(!reg.test(priceInput.value.trim())) {
+            errPrice.textContent = "Prix invalide (nombre positif, ex. 25 ou 25.50)."
+            priceInput.classList.add(borderRed);
+            valid = false;
+        }
+        else {
+            errPrice.textContent = "";
+            priceInput.classList.remove(borderRed);
+            valid = true;
+        }
+    });
 
+    imageInput.addEventListener("input" , ()=>{
+        const reg =  /^$|^https?:\/\/[^\s/$.?#][^\s]*$/i;
+        if(!reg.test(imageInput.value.trim())) {
+            errImage.textContent = "URL invalide (doit commencer par http:// ou https://)."
+            imageInput.classList.add(borderRed);
+            valid = false;
+        }
+        else {
+            errImage.textContent = "";
+            imageInput.classList.remove(borderRed);
+        }
+    });
 
+    return valid;
+}
 
+function addPlant(){
+    if(!validation()){
+        document.querySelectorAll('[role="error"]').forEach((msg)=>{
+            console.log(msg)
+            msg.textContent = "champ obligatoire";
+        });
+        return ;
+    }
 
-
+}
 
 async function init(){
-    plants = await loadPlants();
+
+    try{
+        plants = await loadPlants();
+    }catch(error){
+        console.log(error);
+    }
     showPlants(plants);
+    form.addEventListener("submit" ,(event)=>{
+        event.preventDefault();
+        addPlant();
+    })
 }
 
 init();
