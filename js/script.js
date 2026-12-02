@@ -222,6 +222,21 @@ function addPlant(){
     dialog.close();
 }
 
+function appendFilterCats(){
+    let categorys = []
+    plants.forEach(element => {
+        if(!categorys.includes(element.category)){
+            categorys.push(element.category);
+        }
+    });
+
+    categorys.forEach((cat)=>{
+        const option = document.createElement("option");
+        option.textContent = cat;
+        option.value = cat;
+        categoryFilter.append(option);
+    });
+}
 
 
 async function init(){
