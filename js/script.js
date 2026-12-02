@@ -264,17 +264,24 @@ function editPlant(id){
     plant.category =  categoryInput.value
     plant.quantity =  qtyInput.value.trim()
     plant.price =  priceInput.value.trim()
-
+    
     plantEditId = null;
     form.reset();
     dialog.close();
 }
 
 async function init(){
-    try {
-        plants = await loadPlants();
-    } catch(error){
-        console.log(error);
+    if(localStorage.getItem("plants")){
+        plants = JSON.parse(localStorage.getItem("plants"));
+    }
+    else {
+        try {
+            plants = await loadPlants();
+            localStorage.setItem("plants", JSON.stringify(plants));
+        } catch(error){
+            console.log(error);
+        }
+
     }
 
     await appendCatExpo();
@@ -296,6 +303,7 @@ async function init(){
         else {
             addPlant(); 
         }
+        localStorage.setItem("plants", JSON.stringify(plants));
         showPlants(plants); 
     });
 
