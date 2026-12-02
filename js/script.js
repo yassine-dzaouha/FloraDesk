@@ -21,6 +21,11 @@ const errQty = document.getElementById("err-qty");
 const errPrice = document.getElementById("err-price");
 const errImage = document.getElementById("err-image");
 const categoryFilter = document.getElementById("category-filter");
+const kpiRefs = document.getElementById("kpi-refs");
+const kpiValue = document.getElementById("kpi-value");
+const kpiQty = document.getElementById("kpi-qty");
+const kpiCritical = document.getElementById("kpi-critical");
+
 
 
 function createElem(tag, className = "", value=""){
@@ -91,6 +96,25 @@ function showPlants(plants){
     plants.forEach(plant => {
         const article = createPlantCard(plant);
         plants_articles.append(article);
+    });
+
+    
+    applyKpis();
+}
+
+function appendFilterCats(){
+    let categorys = []
+    plants.forEach(element => {
+        if(!categorys.includes(element.category)){
+            categorys.push(element.category);
+        }
+    });
+
+    categorys.forEach((cat)=>{
+        const option = document.createElement("option");
+        option.textContent = cat;
+        option.value = cat;
+        categoryFilter.append(option);
     });
 }
 
@@ -222,22 +246,6 @@ function addPlant(){
     dialog.close();
 }
 
-function appendFilterCats(){
-    let categorys = []
-    plants.forEach(element => {
-        if(!categorys.includes(element.category)){
-            categorys.push(element.category);
-        }
-    });
-
-    categorys.forEach((cat)=>{
-        const option = document.createElement("option");
-        option.textContent = cat;
-        option.value = cat;
-        categoryFilter.append(option);
-    });
-}
-
 function setEditValues(id){
     form.reset();                  
     dialog.showModal();                               
@@ -284,6 +292,20 @@ function deletePlant(id){
     showPlants(plants);
 }
 
+function applyKpis(){
+    const refs = plants.length;
+    kpiRefs.textContent = refs
+
+    const qty = plants.reduce((sum, p) => sum + p.quantity, 0);
+    kpiQty.textContent = qty;
+
+    const totalValue = plants.reduce((sum, p) => sum + p.quantity * p.price, 0);
+    kpiValue.textContent = `${totalValue} DH`
+
+    const criticalCount = plants.filter((p) => p.quantity <= 5).length;
+    kpiCritical.textContent = criticalCount;
+}
+
 async function init(){
     if(localStorage.getItem("plants")){
         plants = JSON.parse(localStorage.getItem("plants"));
@@ -305,7 +327,7 @@ async function init(){
     showPlants(plants);
 
     formInputsvalidate();
-
+    
     form.addEventListener("submit" ,(event)=>{
         event.preventDefault();
         if(!validation()){
