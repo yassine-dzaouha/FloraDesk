@@ -270,6 +270,20 @@ function editPlant(id){
     dialog.close();
 }
 
+function deletePlant(id){
+
+    const plant = plants.find((plant)=> id == plant.id);
+
+    if(!confirm(`Voulez-vous vraiment supprimer « ${plant.name} » ? `)){
+        return
+    }
+
+    const PlantIndex = plants.indexOf(plant)
+    plants.splice(PlantIndex,1);
+    localStorage.setItem("plants", JSON.stringify(plants));
+    showPlants(plants);
+}
+
 async function init(){
     if(localStorage.getItem("plants")){
         plants = JSON.parse(localStorage.getItem("plants"));
@@ -314,6 +328,14 @@ async function init(){
         }
         setEditValues(editBtn.dataset.edit);
         plantEditId = editBtn.dataset.edit;
+    });
+
+    plants_articles.addEventListener("click", (event)=>{
+        const deleteBtn = event.target.closest("[data-delete]");
+        if(!deleteBtn){
+            return;
+        }
+        deletePlant(deleteBtn.dataset.delete);
     });
 }
 
