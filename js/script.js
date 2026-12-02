@@ -203,6 +203,24 @@ function validation(){
     return valid;
 }
 
+function addPlant(){
+    if(!validation()){
+        return ;
+    }
+    let plant = {
+        "id": crypto.randomUUID(),
+        "name": nameInput.value.trim(),
+        "scientificName": nameSciInput.value.trim(),
+        "category": categoryInput.value,
+        "exposition": expoInput.value,
+        "quantity": qtyInput.value.trim(),
+        "price": priceInput.value.trim(),
+        "image": imageInput.value.trim() || "../assets/images/OIP.webp" 
+    }
+    plants.unshift(plant);
+    form.reset();
+    dialog.close();
+}
 
 
 
