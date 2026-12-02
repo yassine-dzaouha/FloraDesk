@@ -1,7 +1,7 @@
 import { appendCatExpo, loadPlants } from "./getData.js";
 
 let plants = []; 
-
+let plantEditId = null;
 // select all elements needed 
 const dialog = document.getElementById('plant-dialog');
 const plants_count = document.getElementById("plants-count");
@@ -38,7 +38,7 @@ function createPlantCard(plant) {
 
     const imgDev = createElem("div", "relative bg-green-100");
     const img = createElem("img", "h-40 w-full object-cover");
-    img.src = plant.image;
+    img.src = plant.image || "../assets/images/OIP.webp" ;
     img.alt = plant.name;
     imgDev.append(img);
 
@@ -64,10 +64,10 @@ function createPlantCard(plant) {
 
     const buttons = createElem("div", "grid grid-cols-2 gap-2");
     const editBtn = createElem("button", "h-11 rounded-xl border-2 border-green-700 text-sm font-semibold text-green-700 hover:bg-green-100", "Modifier");
-    editBtn.dataset.edit = "edit";
+    editBtn.dataset.edit = plant.id;
 
     const deleteBtn = createElem("button", "h-11 rounded-xl border-2 border-red-700 text-sm font-semibold text-red-700 hover:bg-red-100", "Supprimer");
-    deleteBtn.dataset.delete = "delete";
+    deleteBtn.dataset.delete = plant.id;
 
     buttons.append(editBtn, deleteBtn);
 
@@ -215,7 +215,7 @@ function addPlant(){
         "exposition": expoInput.value,
         "quantity": qtyInput.value.trim(),
         "price": priceInput.value.trim(),
-        "image": imageInput.value.trim() || "../assets/images/OIP.webp" 
+        "image": imageInput.value.trim() 
     }
     plants.unshift(plant);
     form.reset();
@@ -238,6 +238,37 @@ function appendFilterCats(){
     });
 }
 
+function setEditValues(id){
+    form.reset();                  
+    dialog.showModal();                               
+    document.getElementById('dialog-title').textContent = 'Modifier une plante';
+    const plant = plants.find((plant)=> id == plant.id);
+
+    nameInput.value = plant.name;
+    nameSciInput.value = plant.scientificName;
+    categoryInput.value = plant.category;
+    expoInput.value = plant.exposition;
+    qtyInput.value = plant.quantity;
+    priceInput.value = plant.price;
+    imageInput.value = plant.image;
+
+    nameInput.disabled = true;
+    nameSciInput.disabled = true;
+    expoInput.disabled = true;
+    imageInput.disabled = true;
+}
+
+function editPlant(id){
+    const plant = plants.find((plant)=> id == plant.id);
+    
+    plant.category =  categoryInput.value
+    plant.quantity =  qtyInput.value.trim()
+    plant.price =  priceInput.value.trim()
+
+    plantEditId = null;
+    form.reset();
+    dialog.close();
+}
 
 async function init(){
     try {
@@ -256,8 +287,25 @@ async function init(){
 
     form.addEventListener("submit" ,(event)=>{
         event.preventDefault();
-        addPlant();
-        showPlants(plants);
+        if(!validation()){
+            return ;
+        }
+        if(plantEditId){
+            editPlant(plantEditId);
+        }
+        else {
+            addPlant(); 
+        }
+        showPlants(plants); 
+    });
+
+    plants_articles.addEventListener("click", (event)=>{
+        const editBtn = event.target.closest("[data-edit]");
+        if(!editBtn){
+            return;
+        }
+        setEditValues(editBtn.dataset.edit);
+        plantEditId = editBtn.dataset.edit;
     });
 }
 
