@@ -91,11 +91,9 @@
                     ou réseau indisponible. Vérifiez l’orthographe et réessayez.</div>
 
                 <div id="weather-result" class="flex flex-col gap-4">
-                    <div class="flex items-center justify-between">
-                        
+                    <div class="flex items-center gap-3 justify-between">  
                             <div id="wx-temp" class="text-6xl font-extrabold leading-none tracking-tighter">22°C</div>
                             <div id="wx-desc" class="mt-2 text-base text-green-200">Rabat · Ciel dégagé</div>
-                        
                     </div>
 
                     <div class="grid grid-cols-3 gap-2 text-xs text-green-200">
@@ -162,7 +160,7 @@
             </div>
 
 
-            <div id="plants-articles" class="my-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div id="plants-articles" class="my-3 grid gap-5 grid-cols-1 xm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 
                 <!-- <article data-id="plt-002" class="overflow-hidden max-w-[400px] rounded-2xl border border-green-100 bg-white">
                     <div class="relative">
@@ -190,67 +188,59 @@
                     </div>
                 </article> -->
 
-                <div id="empty-state" class="hidden rounded-2xl border border-dashed border-green-200 bg-white px-6 py-14 text-center">
-                    <h3 class="text-xl font-extrabold">Aucune plante trouvée</h3>
+                <div id="empty-state" hidden class=" rounded-2xl border border-dashed border-green-200 bg-white px-6 py-14 text-center">
+                    <h3 class="text-xl font-extrabold">Aucune plante trouvée *</h3>
                 </div>
             </div>
         </section>
-        <dialog id="plant-dialog" class="m-auto max-w-lg rounded-3xl backdrop:backdrop-blur-xl">
+        <dialog id="plant-dialog" class="m-auto max-w-lg rounded-3xl backdrop:backdrop-blur-xl backdrop:bg-black/30">
             <form id="plant-form" class="grid gap-4 p-6 sm:grid-cols-2">
 
-                <h2 id="dialog-title" class="text-2xl font-extrabold">Ajouter une plante</h2>
+                <h2 id="dialog-title" class="text-2xl font-extrabold">Ajouter une plante *</h2>
 
                 <div class="sm:col-span-2">
-                    <label for="f-name" class="mb-1 block text-sm font-bold">Nom commun</label>
-                    <input id="f-name" name="name" type="text" aria-describedby="err-name"
-                        class="h-12 w-full rounded-xl border-2 border-green-200 px-3 ">
-                    <p id="err-name" role="alert" class="mt-1 hidden text-sm font-semibold text-red-700"></p>
+                    <label for="name" class="mb-1 block text-sm font-bold">Nom commun *</label>
+                    <input id="name" name="name" type="text" aria-describedby="err-name" class="h-12 w-full rounded-xl border-2 border-green-200 px-3 focus:outline-none">
+                    <p id="err-name" role="errorMsg" class="mt-1 text-xs font-semibold text-red-700"></p>
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label for="f-sci" class="mb-1 block text-sm font-bold">Nom scientifique</label>
-                    <input id="f-sci" name="scientificName" type="text"
-                        class="h-12 w-full rounded-xl border-2 border-green-200 px-3">
+                    <label for="sci" class="mb-1 block text-sm font-bold">Nom scientifique *</label>
+                    <input id="sci" name="scientificName" type="text" class="h-12 w-full rounded-xl border-2 border-green-200 px-3 focus:outline-none">
+                    <p id="err-sci" role="errorMsg" class="mt-1 text-xs font-semibold text-red-700"></p>
                 </div>
 
                 <div>
-                    <label for="f-category" class="mb-1 block text-sm font-bold">Catégorie</label>
-                    <select id="f-category" name="category"
+                    <label for="category" class="mb-1 block text-sm font-bold">Catégorie *</label>
+                    <select id="category" name="category"
                         class="h-12 w-full rounded-xl border-2 border-green-200 px-3">
-                        <option>Plante d'intérieur</option>
-                        <option>Aromatique</option>
-                        <option>Arbre fruitier</option>
-                        <option>Succulente</option>
                     </select>
                 </div>
 
                 <div>
-                    <label for="f-expo" class="mb-1 block text-sm font-bold">Exposition</label>
-                    <select id="f-expo" name="exposition" class="h-12 w-full rounded-xl border-2 border-green-200 px-3">
-                        <option>Plein soleil</option>
-                        <option>Mi-ombre</option>
-                        <option>Ombre</option>
+                    <label for="expo" class="mb-1 block text-sm font-bold">Exposition *</label>
+                    <select id="expo" name="exposition" class="h-12 w-full rounded-xl border-2 border-green-200 px-3">
                     </select>
                 </div>
 
                 <div>
-                    <label for="f-qty" class="mb-1 block text-sm font-bold">Quantité</label>
-                    <input id="f-qty" name="quantity" type="text" inputmode="numeric" aria-describedby="err-qty"
-                        class="h-12 w-full rounded-xl border-2 border-green-200 px-3 ">
-                    <p id="err-qty" role="alert" class="mt-1 hidden text-sm font-semibold text-red-700"></p>
+                    <label for="qty" class="mb-1 block text-sm font-bold">Quantité *</label>
+                    <input id="qty" name="quantity" min="0" type="number" inputmode="numeric" aria-describedby="err-qty"
+                        class="h-12 w-full rounded-xl border-2 border-green-200 px-3 focus:outline-none">
+                    <p id="err-qty" role="errorMsg" class="mt-1 text-sm font-semibold text-red-700"></p>
                 </div>
 
                 <div>
-                    <label for="f-price" class="mb-1 block text-sm font-bold">Prix unitaire (DH)</label>
-                    <input id="f-price" name="price" type="text" inputmode="decimal" aria-describedby="err-price"
-                        class="h-12 w-full rounded-xl border-2 border-green-200 px-3 ">
-                    <p id="err-price" role="alert" class="mt-1 hidden text-sm font-semibold text-red-700"></p>
+                    <label for="price" class="mb-1 block text-sm font-bold">Prix unitaire (DH) *</label>
+                    <input id="price" name="price" min="0" type="number" inputmode="decimal" aria-describedby="err-price"
+                        class="h-12 w-full rounded-xl border-2 border-green-200 px-3 focus:outline-none">
+                    <p id="err-price" role="errorMsg" class="mt-1 text-sm font-semibold text-red-700"></p>
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label for="f-image" class="mb-1 block text-sm font-bold">URL de l'image (optionnel)</label>
-                    <input id="f-image" name="image" type="text" class="h-12 w-full rounded-xl border-2 border-green-200 px-3">
-                    <p id="err-image" role="alert" class="mt-1 hidden text-sm font-semibold text-red-700"></p>
+                    <label for="image" class="mb-1 block text-sm font-bold">URL de l'image (optionnel)</label>
+                    <input id="image" name="image" type="text" class="h-12 w-full rounded-xl border-2 border-green-200 px-3 focus:outline-none">
+                    <p id="err-image" role="imafeErrorMsg" class="mt-1 hidden text-sm font-semibold text-red-700"></p>
                 </div>
 
                 <div class="flex justify-end gap-3 sm:col-span-2">
