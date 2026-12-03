@@ -31,6 +31,12 @@ const kpiQty = document.getElementById("kpi-qty");
 const kpiCritical = document.getElementById("kpi-critical");
 const resetBtn = document.getElementById("reset-filters");
 
+const cityInput = document.getElementById("city-input");
+const list = document.getElementById("cities");
+const weatherError = document.getElementById("weather-error");
+const meteoSearch = document.getElementById("meteo-search");
+const weatherLoader = document.getElementById("weather-loader");
+
 const btnAdd = document.getElementById('btn-add');
 const btnCancel = document.getElementById('btn-cancel');
 
@@ -384,6 +390,59 @@ function applyKpis(){
     kpiCritical.textContent = criticalCount;
 }
 
+async function getCityParams(city){
+    try{
+        const respons = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=5&language=en&format=json&countryCode=MA`);
+        if (!respons.ok) throw new Error("bad request");
+        let data = await respons.json();
+        console.log(data.results);
+        return data.results ;
+    }catch(error){
+        console.log(error.message);
+    }
+}
+
+async function getMeteoData(latitude,longitude){
+    try{
+        const respons = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,wind_speed_10m,precipitation,weather_code,relative_humidity_2m`);
+        if (!respons.ok) throw new Error("bad request");
+        const data = await respons.json();
+        console.log(data.current);
+    }catch(error){
+        console.error(error)
+    }
+}
+
+async function fillCitiesList(city) {
+    let data =  await getCityParams(city);
+    if(!data){
+        return
+    }
+    list.innerHTML = "";
+    data.forEach((city) => {
+        const option = document.createElement("option");
+        option.value = city.name;
+        list.append(option);
+    });
+}
+
+async function SetMeteoData(city){
+    if(city == ""){
+        console.log("enter un ville");
+        return;
+    }
+
+    let cityDetails = await getCityParams(city);
+
+    if(!cityDetails){
+        weatherError.hidden = false
+        return;
+    }
+    
+
+
+}
+
 async function init(){
     if(localStorage.getItem("plants")){
         plants = JSON.parse(localStorage.getItem("plants"));
@@ -396,8 +455,6 @@ async function init(){
             console.log(error);
         }
     }
-
-    await getMeteoParams("Berlin");
 
     await appendCatExpo();
 
@@ -445,6 +502,15 @@ async function init(){
     sortSelect.addEventListener("change", () => showPlants(filtredPlants()));
 
     resetBtn.addEventListener("click", resetFilters);
+
+    cityInput.addEventListener("input", ()=> {
+        fillCitiesList(cityInput.value);
+    })
+
+    meteoSearch.addEventListener("click", ()=> {
+        SetMeteoData();
+    })
+
 }
 
 init();
