@@ -30,12 +30,19 @@ const kpiValue = document.getElementById("kpi-value");
 const kpiQty = document.getElementById("kpi-qty");
 const kpiCritical = document.getElementById("kpi-critical");
 const resetBtn = document.getElementById("reset-filters");
+const weatherResult = document.getElementById("weather-result");
 
 const cityInput = document.getElementById("city-input");
 const list = document.getElementById("cities");
 const weatherError = document.getElementById("weather-error");
 const meteoSearch = document.getElementById("meteo-search");
 const weatherLoader = document.getElementById("weather-loader");
+const wxTemp = document.getElementById("wx-temp");
+const wxDesc = document.getElementById("wx-desc");
+const wxWind = document.getElementById("wx-wind");
+const wxRain = document.getElementById("wx-rain");
+const wxHum = document.getElementById("wx-hum");
+const wxAdvice = document.getElementById("wx-advice");
 
 const btnAdd = document.getElementById('btn-add');
 const btnCancel = document.getElementById('btn-cancel');
@@ -377,7 +384,7 @@ function resetFilters() {
 }
 
 function applyKpis(){
-    const refs = plants.length;
+    const refs = plants.filter((plant) => plant.quantity > 0).length;
     kpiRefs.textContent = refs
 
     const qty = plants.reduce((sum, p) => sum + p.quantity, 0);
@@ -408,6 +415,7 @@ async function getMeteoData(latitude,longitude){
         if (!respons.ok) throw new Error("bad request");
         const data = await respons.json();
         console.log(data.current);
+        return data.current;
     }catch(error){
         console.error(error)
     }
@@ -426,21 +434,50 @@ async function fillCitiesList(city) {
     });
 }
 
-async function SetMeteoData(city){
-    if(city == ""){
-        console.log("enter un ville");
+function showWeatherError(message) {
+    weatherError.textContent = message;
+    weatherError.hidden = false;
+}
+
+function getAdvice(temp, rain, wind) {
+    if (rain > 0)   return "Risque de pluie : réduire l'arrosage extérieur.";
+    if (temp >= 30) return "Forte chaleur : surveiller l'hydratation des plantes.";
+    if (temp <= 5)  return "Risque de gel : protéger les plantes fragiles.";
+    if (wind >= 30) return "Vent fort : abriter les jeunes plants.";
+    return "Conditions idéales : arrosez tôt le matin.";
+}
+
+async function setMeteoData(city = "Youssoufia") {
+    city = city.trim();
+    if (city === "") {
+        showWeatherError("Entrez une ville.");
         return;
     }
 
-    let cityDetails = await getCityParams(city);
+    weatherLoader.hidden = false;
+    weatherResult.hidden = true;
+    try {
+        const cityDetails = await getCityParams(city);
+        if (!cityDetails) {
+            showWeatherError("Ville introuvable. Vérifiez l'orthographe.");
+            return;
+        }
+        weatherError.hidden = true;
+        weatherResult.hidden = false;
+        const w = await getMeteoData(cityDetails[0].latitude, cityDetails[0].longitude);
 
-    if(!cityDetails){
-        weatherError.hidden = false
-        return;
+        wxTemp.textContent = `${Math.round(w.temperature_2m)}°C`;
+        wxDesc.textContent = cityDetails[0].name;
+        wxWind.textContent = `${w.wind_speed_10m} km/h`;
+        wxRain.textContent = `${w.precipitation} mm`;
+        wxHum.textContent = `${w.relative_humidity_2m} %`;
+        wxAdvice.textContent = getAdvice(w.temperature_2m, w.precipitation, w.wind_speed_10m);
+    } catch (error) {
+        console.error(error);
+        showWeatherError("Impossible de récupérer la météo. Vérifiez votre connexion.");
+    } finally {
+        weatherLoader.hidden = true;     
     }
-    
-
-
 }
 
 async function init(){
@@ -508,9 +545,10 @@ async function init(){
     })
 
     meteoSearch.addEventListener("click", ()=> {
-        SetMeteoData();
+        setMeteoData(cityInput.value);
     })
 
+    setMeteoData();
 }
 
 init();
