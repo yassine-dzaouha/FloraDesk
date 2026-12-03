@@ -1,7 +1,9 @@
 import { appendCatExpo, loadPlants } from "./getData.js";
 
-let plants = []; 
+let plants = [];
+
 let plantEditId = null;
+
 // select all elements needed 
 const dialog = document.getElementById('plant-dialog');
 const plants_count = document.getElementById("plants-count");
@@ -20,12 +22,35 @@ const errSci = document.getElementById("err-sci");
 const errQty = document.getElementById("err-qty");
 const errPrice = document.getElementById("err-price");
 const errImage = document.getElementById("err-image");
+const searchInput = document.getElementById("search-input");
 const categoryFilter = document.getElementById("category-filter");
+const sortSelect = document.getElementById("sort-select");
 const kpiRefs = document.getElementById("kpi-refs");
 const kpiValue = document.getElementById("kpi-value");
 const kpiQty = document.getElementById("kpi-qty");
 const kpiCritical = document.getElementById("kpi-critical");
+const resetBtn = document.getElementById("reset-filters");
 
+const btnAdd = document.getElementById('btn-add');
+const btnCancel = document.getElementById('btn-cancel');
+
+function openAddDialog() {
+    form.reset();        
+    nameInput.disabled = false;
+    nameSciInput.disabled = false;
+    expoInput.disabled = false;
+    imageInput.disabled = false;                 
+    document.getElementById('dialog-title').textContent = 'Ajouter une plante';
+    dialog.showModal();                                   
+}
+
+btnAdd.addEventListener('click', ()=>{
+    openAddDialog();
+});                  
+btnCancel.addEventListener('click', () => {
+    dialog.close();
+    plantEditId = null;
+});  
 
 
 function createElem(tag, className = "", value=""){
@@ -237,8 +262,8 @@ function addPlant(){
         "scientificName": nameSciInput.value.trim(),
         "category": categoryInput.value,
         "exposition": expoInput.value,
-        "quantity": qtyInput.value.trim(),
-        "price": priceInput.value.trim(),
+        "quantity": Number(qtyInput.value.trim()),
+        "price": Number(priceInput.value.trim()),
         "image": imageInput.value.trim() 
     }
     plants.unshift(plant);
@@ -270,8 +295,8 @@ function editPlant(id){
     const plant = plants.find((plant)=> id == plant.id);
     
     plant.category =  categoryInput.value
-    plant.quantity =  qtyInput.value.trim()
-    plant.price =  priceInput.value.trim()
+    plant.quantity =  Number(qtyInput.value.trim())
+    plant.price =  Number(priceInput.value.trim())
     
     plantEditId = null;
     form.reset();
@@ -289,7 +314,60 @@ function deletePlant(id){
     const PlantIndex = plants.indexOf(plant)
     plants.splice(PlantIndex,1);
     localStorage.setItem("plants", JSON.stringify(plants));
-    showPlants(plants);
+}
+
+function sortPlants(plants){
+    let sortValue = sortSelect.value;
+
+    if(sortValue == "none"){
+        return plants;
+    }
+
+    if(sortValue == "A-Z"){
+        return plants.sort((a, b)=> a.name.localeCompare(b.name, "fr"));
+    }
+
+    if(sortValue == "Z-A"){
+        return plants.sort((a, b)=> b.name.localeCompare(a.name, "fr"));
+    }
+
+    if(sortValue == "price_crois"){
+        return plants.sort((a, b)=> a.price - b.price);
+    }
+
+    if(sortValue == "price_decrois"){
+        return plants.sort((a, b)=> b.price - a.price);
+    }
+    
+    if(sortValue == "qnt_crois"){
+        return plants.sort((a, b)=> a.quantity - b.quantity);
+    }
+}
+
+function filtredPlants(){
+    const search = searchInput.value.trim().toLowerCase();
+    const category = categoryFilter.value
+
+    const filtredPlantsArray = plants.filter((plant)=>{
+        let searchedPlants = plant.name.toLowerCase().includes(search) || plant.scientificName.toLowerCase().includes(search);
+
+        let filtredCat ;
+        if(category == "all"){
+            filtredCat = true;
+        }else {
+            filtredCat = plant.category == category;
+        }
+        return filtredCat && searchedPlants;
+    })
+
+    return sortPlants(filtredPlantsArray);
+}
+
+function resetFilters() {
+    searchInput.value = "";
+    categoryFilter.value = "all";
+    sortSelect.value = "none";
+    showPlants(filtredPlants());
 }
 
 function applyKpis(){
@@ -299,7 +377,7 @@ function applyKpis(){
     const qty = plants.reduce((sum, p) => sum + p.quantity, 0);
     kpiQty.textContent = qty;
 
-    const totalValue = plants.reduce((sum, p) => sum + p.quantity * p.price, 0);
+    const totalValue = plants.reduce((total ,plant) => total + plant.price * plant.quantity , 0)
     kpiValue.textContent = `${totalValue} DH`
 
     const criticalCount = plants.filter((p) => p.quantity <= 5).length;
@@ -317,14 +395,15 @@ async function init(){
         } catch(error){
             console.log(error);
         }
-
     }
+
+    await getMeteoParams("Berlin");
 
     await appendCatExpo();
 
     appendFilterCats()
 
-    showPlants(plants);
+    showPlants(filtredPlants());
 
     formInputsvalidate();
     
@@ -340,7 +419,7 @@ async function init(){
             addPlant(); 
         }
         localStorage.setItem("plants", JSON.stringify(plants));
-        showPlants(plants); 
+        showPlants(filtredPlants()); 
     });
 
     plants_articles.addEventListener("click", (event)=>{
@@ -358,7 +437,14 @@ async function init(){
             return;
         }
         deletePlant(deleteBtn.dataset.delete);
+        showPlants(filtredPlants());
     });
+
+    searchInput.addEventListener("input", () => showPlants(filtredPlants()));
+    categoryFilter.addEventListener("change", () => showPlants(filtredPlants()));
+    sortSelect.addEventListener("change", () => showPlants(filtredPlants()));
+
+    resetBtn.addEventListener("click", resetFilters);
 }
 
 init();
