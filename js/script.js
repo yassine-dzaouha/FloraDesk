@@ -45,6 +45,9 @@ const wxRain = document.getElementById("wx-rain");
 const wxHum = document.getElementById("wx-hum");
 const wxAdvice = document.getElementById("wx-advice");
 
+const plantsLoader = document.getElementById("plants-loader");
+const plantsError = document.getElementById("plants-error");
+
 const btnAdd = document.getElementById('btn-add');
 const btnCancel = document.getElementById('btn-cancel');
 
@@ -82,7 +85,7 @@ function createPlantCard(plant) {
 
     const imgDev = createElem("div", "relative bg-green-100");
     const img = createElem("img", "h-40 w-full object-cover");
-    img.src = plant.image || "../assets/images/OIP.webp" ;
+    img.src = plant.image || "https://img.magnific.com/vecteurs-premium/aucune-photo-disponible-icone-vectorielle-symbole-image-par-defaut-image-bientot-disponible-pour-site-web-application-mobile_87543-14040.jpg" ;
     img.alt = plant.name;
     imgDev.append(img);
 
@@ -137,7 +140,6 @@ function showPlants(plants){
         plants_articles.append(article);
     });
 
-    
     applyKpis();
 }
 
@@ -151,116 +153,151 @@ function appendFilterCats(){
 
     categorys.forEach((cat)=>{
         const option = document.createElement("option");
-        option.textContent = cat;
+        option.textContent =cat;
         option.value = cat;
         categoryFilter.append(option);
     });
 }
 
-function formInputsvalidate(){
-    const borderRed = "border-red-600";
-    let valid = true;
-    nameInput.addEventListener("input" , ()=>{
-        const reg = /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{1,49}$/;
-        if(!reg.test(nameInput.value.trim())) {
-            errName.textContent = "Nom invalide (2 à 50 lettres, espaces et tirets autorisés)."
-            nameInput.classList.add(borderRed);
-            valid = false;
+function validFormInputs(){
+    const fields = {
+        name: {
+            regex: /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{1,49}$/,
+            message: "Nom invalide (2 à 50 lettres, espaces et tirets autorisés)."
+        },
+        scientificName: {
+            regex: /^[A-Za-z][A-Za-z' -]{1,49}$/,
+            message: "Nom scientifique invalide (2 à 50 lettres, espaces et tirets autorisés)."
+        },
+        quantity: {
+            regex: /^\d{1,5}$/,
+            message: "Quantité invalide (entier positif ou nul, ex. 12)."
+        },
+        price: {
+            regex: /^(?!0+(\.0+)?$)\d{1,6}(\.\d{1,2})?$/,
+            message: "Prix invalide (nombre positif, ex. 25 ou 25.50)."
+        },
+        image: {
+            regex: /^$|^https?:\/\/[^\s/$.?#][^\s]*$/i,
+            message: "URL invalide (doit commencer par http:// ou https://)."
         }
-        else {
+    };
+    
+    const borderRed = "border-red-600";
+    nameInput.addEventListener("input" , ()=>{
+        if(fields.name.regex.test(nameInput.value.trim()) || !nameInput.value.trim()){
             errName.textContent = "";
             nameInput.classList.remove(borderRed);
-            valid = true;
+            
+        }
+        else {
+            errName.textContent = fields.name.message
+            nameInput.classList.add(borderRed);
         }
     });
 
     nameSciInput.addEventListener("input" , ()=>{
-        const reg = /^[A-Za-z][A-Za-z' -]{1,49}$/;
-        if(!reg.test(nameSciInput.value.trim())) {
-            errSci.textContent = "Nom scientifique invalide (2 à 50 lettres, espaces et tirets autorisés)."
-            nameSciInput.classList.add(borderRed);
-            valid = false;
-        }
-        else {
+        if(fields.scientificName.regex.test(nameSciInput.value.trim()) || !nameSciInput.value.trim()){
             errSci.textContent = "";
             nameSciInput.classList.remove(borderRed);
-            valid = true;
+        }
+        else {
+            errSci.textContent = fields.scientificName.message
+            nameSciInput.classList.add(borderRed);
         }
     });
 
     qtyInput.addEventListener("input" , ()=>{
-        const reg = /^\d{1,5}$/;
-        if(!reg.test(qtyInput.value.trim())) {
-            errQty.textContent = "Quantité invalide (entier positif ou nul, ex. 12)."
-            qtyInput.classList.add(borderRed);
-            valid = false;
-        }
-        else {
+        if(fields.quantity.regex.test(qtyInput.value.trim()) || !qtyInput.value.trim()){
             errQty.textContent = "";
             qtyInput.classList.remove(borderRed);
-            valid = true;
+        }
+        else {
+            errQty.textContent = fields.quantity.message
+            qtyInput.classList.add(borderRed);
         }
     });
 
 
     priceInput.addEventListener("input" , ()=>{
-        const reg = /^(?!0+(\.0+)?$)\d{1,6}(\.\d{1,2})?$/;
-        if(!reg.test(priceInput.value.trim())) {
-            errPrice.textContent = "Prix invalide (nombre positif, ex. 25 ou 25.50)."
-            priceInput.classList.add(borderRed);
-            valid = false;
-        }
-        else {
+        if(fields.price.regex.test(priceInput.value.trim()) || !priceInput.value.trim()){
             errPrice.textContent = "";
             priceInput.classList.remove(borderRed);
-            valid = true;
+        }
+        else {
+            errPrice.textContent = fields.price.message
+            priceInput.classList.add(borderRed);
         }
     });
 
     imageInput.addEventListener("input" , ()=>{
-        const reg =  /^$|^https?:\/\/[^\s/$.?#][^\s]*$/i;
-        if(!reg.test(imageInput.value.trim())) {
-            errImage.textContent = "URL invalide (doit commencer par http:// ou https://)."
-            imageInput.classList.add(borderRed);
-            valid = false;
-        }
-        else {
+        if(fields.image.regex.test(imageInput.value.trim()) || !imageInput.value.trim()){
             errImage.textContent = "";
             imageInput.classList.remove(borderRed);
-            valid = true;
         }
-
+        else {
+            errImage.textContent = fields.image.message
+            imageInput.classList.add(borderRed);
+        }
     });
-    return valid;
 }
 
 function validation(){
+    const fields = {
+        name: {
+            regex: /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{1,49}$/,
+            message: "Nom invalide (2 à 50 lettres, espaces et tirets autorisés)."
+        },
+        scientificName: {
+            regex: /^[A-Za-z][A-Za-z' -]{1,49}$/,
+            message: "Nom scientifique invalide (2 à 50 lettres, espaces et tirets autorisés)."
+        },
+        quantity: {
+            regex: /^\d{1,5}$/,
+            message: "Quantité invalide (entier positif ou nul, ex. 12)."
+        },
+        price: {
+            regex: /^(?!0+(\.0+)?$)\d{1,6}(\.\d{1,2})?$/,
+            message: "Prix invalide (nombre positif, ex. 25 ou 25.50)."
+        },
+        image: {
+            regex: /^$|^https?:\/\/[^\s/$.?#][^\s]*$/i,
+            message: "URL invalide (doit commencer par http:// ou https://)."
+        }
+    };
     
     const borderRed = "border-red-600";
-    let valid = formInputsvalidate();
+    let valid = true;
 
-    if(!nameInput.value.trim()){
-        errName.textContent = "chomp obligatoire !"
+
+    if(!fields.name.regex.test(nameInput.value.trim())){
+        errName.textContent = fields.name.message
         nameInput.classList.add(borderRed);
         valid = false;
     }
 
-    if(!nameSciInput.value.trim()){
-        errSci.textContent = "chomp obligatoire !"
+    if(!fields.scientificName.regex.test(nameSciInput.value.trim())){
+        errSci.textContent = fields.scientificName.message
         nameSciInput.classList.add(borderRed);
         valid = false;
     }
 
-    if(!qtyInput.value.trim()){
-        errQty.textContent = "chomp obligatoire !"
+    if(!fields.quantity.regex.test(qtyInput.value.trim())){
+        errQty.textContent = fields.quantity.message
         qtyInput.classList.add(borderRed);
         valid = false;
     }
 
-    if(!priceInput.value.trim()){
-        errPrice.textContent = "chomp obligatoire !"
+    if(!fields.price.regex.test(priceInput.value.trim())){
+        errPrice.textContent = fields.price.message
         priceInput.classList.add(borderRed);
         valid = false;
+    }
+
+    if(!fields.image.regex.test(imageInput.value.trim())){
+        errImage.textContent = fields.image.message
+        imageInput.classList.add(borderRed);
+        valid = false
     }
 
     return valid;
@@ -396,6 +433,7 @@ function applyKpis(){
 
     const criticalCount = plants.filter((p) => p.quantity <= 5).length;
     kpiCritical.textContent = criticalCount;
+
 }
 
 async function fillCitiesList(city) {
@@ -464,22 +502,25 @@ async function init(){
         plants = JSON.parse(localStorage.getItem("plants"));
     }
     else {
+        plantsLoader.hidden = false;
         try {
             plants = await loadPlants();
             localStorage.setItem("plants", JSON.stringify(plants));
         } catch(error){
             console.log(error);
+            plantsError.hidden = false; 
+        } finally {
+            plantsLoader.hidden = true;
         }
     }
-
     await appendCatExpo();
-
-    appendFilterCats();
-
-    showPlants(filtredPlants());
-
-    formInputsvalidate();
     
+    appendFilterCats();
+    
+    showPlants(filtredPlants());
+    
+    validFormInputs();
+
     form.addEventListener("submit" ,(event)=>{
         event.preventDefault();
         if(!validation()){
