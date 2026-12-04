@@ -82,7 +82,7 @@ function createPlantCard(plant) {
 
     const imgDev = createElem("div", "relative bg-green-100");
     const img = createElem("img", "h-40 w-full object-cover");
-    img.src = plant.image || "../assets/images/placeHolderImagae.png" ;
+    img.src = plant.image || "https://img.magnific.com/vecteurs-premium/aucune-photo-disponible-icone-vectorielle-symbole-image-par-defaut-image-bientot-disponible-pour-site-web-application-mobile_87543-14040.jpg" ;
     img.alt = plant.name;
     imgDev.append(img);
 
