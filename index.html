@@ -79,42 +79,31 @@
             <div id="meteo" class="flex flex-col gap-4 rounded-3xl bg-green-950 p-6 text-white lg:col-span-2">
                 <h2 id="t-wx" class="text-base font-bold text-green-200">Météo de la ferme</h2>
                 <div id="weather-form" class="flex gap-2">
-                    <input id="city-input" type="text" placeholder="Rechercher une ville (Agadir, Rabat…)"
-                        class="h-11 min-w-0 flex-1 rounded-xl border border-green-800 bg-green-900 px-3 text-sm text-white placeholder:text-green-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+                    <input id="city-input" type="text" list="cities" placeholder="Rechercher une ville (Agadir, Rabat…)"
+                        class="h-11 min-w-0 flex-1 rounded-xl border border-green-800 bg-green-900 px-3 text-sm text-white placeholder:text-green-300 ">
+                    <datalist id="cities"></datalist>
+                    <button id="meteo-search" class="h-11 rounded-xl bg-white px-4 text-sm font-bold text-green-950 hover:bg-green-100">Chercher</button>
                 </div>
 
-                <div id="weather-loader" role="status"
-                    class="hidden rounded-xl bg-green-900 px-3 py-3 text-sm font-semibold text-green-200">Chargement de
+                <div id="weather-loader" class="rounded-xl bg-green-900 px-3 py-3 text-sm font-semibold text-green-200" hidden>Chargement de
                     la météo…</div>
-                <div id="weather-error" role="alert"
-                    class="hidden rounded-xl bg-red-100 px-3 py-3 text-sm font-semibold text-red-800">Ville introuvable
-                    ou réseau indisponible. Vérifiez l’orthographe et réessayez.</div>
+                <div id="weather-error" class="rounded-xl bg-red-100 px-3 py-3 text-sm font-semibold text-red-800" hidden></div>
 
                 <div id="weather-result" class="flex flex-col gap-4">
                     <div class="flex items-center gap-3 justify-between">  
-                            <div id="wx-temp" class="text-6xl font-extrabold leading-none tracking-tighter">22°C</div>
-                            <div id="wx-desc" class="mt-2 text-base text-green-200">Rabat · Ciel dégagé</div>
+                            <div id="wx-temp" class="text-6xl font-extrabold leading-none tracking-tighter">--°C</div>
+                            <div id="wx-desc" class="mt-2 text-base text-green-200">--</div>
                     </div>
 
                     <div class="grid grid-cols-3 gap-2 text-xs text-green-200">
-                        <div class="rounded-xl bg-green-900 p-3">Vent<span id="wx-wind"
-                                class="mt-0.5 block text-lg text-white">12 km/h</span></div>
-                        <div class="rounded-xl bg-green-900 p-3">Pluie<span id="wx-rain"
-                                class="mt-0.5 block text-lg text-white">0 mm</span></div>
-                        <div class="rounded-xl bg-green-900 p-3">Humidité<span id="wx-hum"
-                                class="mt-0.5 block text-lg text-white">58 %</span></div>
+                        <div class="rounded-xl bg-green-900 p-3">Vent<span id="wx-wind" class="mt-0.5 block text-lg text-white">-- km/h</span></div>
+                        <div class="rounded-xl bg-green-900 p-3">Pluie<span id="wx-rain" class="mt-0.5 block text-lg text-white">-- mm</span></div>
+                        <div class="rounded-xl bg-green-900 p-3">Humidité<span id="wx-hum" class="mt-0.5 block text-lg text-white">-- %</span></div>
                     </div>
 
-                    <div id="wx-forecast" class="grid grid-cols-3 gap-2 text-center text-xs text-green-200">
-                        <div>Mar<span class="block text-base text-white">23°</span>0 mm</div>
-                        <div>Mer<span class="block text-base text-white">20°</span>3 mm</div>
-                        <div>Jeu<span class="block text-base text-white">19°</span>6 mm</div>
-                    </div>
-
-                    <div id="wx-tip"
-                        class="flex items-center gap-2 rounded-xl bg-green-100 px-3 py-3 text-sm font-semibold text-green-900">
+                    <div class="flex items-center gap-2 rounded-xl bg-green-100 px-3 py-3 text-sm font-semibold text-green-900">
                         <i class="fa-solid fa-droplet"></i>
-                        <span>Parfait pour l'arrosage : arrosez tôt le matin.</span>
+                        <span id="wx-advice">Parfait pour l'arrosage : --</span>
                     </div>
                 </div>
             </div>
@@ -126,8 +115,7 @@
                     <span id="plants-count" class="text-base font-medium text-slate-600"></span>
                 </div>
 
-                <button type="button" id="btn-add"
-                    class="inline-flex h-12 items-center gap-2 rounded-full bg-green-700 px-6 text-base font-bold text-white hover:bg-green-800">
+                <button type="button" id="btn-add" class="inline-flex h-12 items-center gap-2 rounded-full bg-green-700 px-6 text-base font-bold text-white hover:bg-green-800">
                     + Ajouter une plante
                 </button>
             </div>

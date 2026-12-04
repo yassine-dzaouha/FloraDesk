@@ -1,3 +1,4 @@
+import { getCityParams, getMeteoData } from "./api.js";
 import { appendCatExpo, loadPlants } from "./getData.js";
 
 let plants = [];
@@ -30,6 +31,19 @@ const kpiValue = document.getElementById("kpi-value");
 const kpiQty = document.getElementById("kpi-qty");
 const kpiCritical = document.getElementById("kpi-critical");
 const resetBtn = document.getElementById("reset-filters");
+const weatherResult = document.getElementById("weather-result");
+
+const cityInput = document.getElementById("city-input");
+const list = document.getElementById("cities");
+const weatherError = document.getElementById("weather-error");
+const meteoSearch = document.getElementById("meteo-search");
+const weatherLoader = document.getElementById("weather-loader");
+const wxTemp = document.getElementById("wx-temp");
+const wxDesc = document.getElementById("wx-desc");
+const wxWind = document.getElementById("wx-wind");
+const wxRain = document.getElementById("wx-rain");
+const wxHum = document.getElementById("wx-hum");
+const wxAdvice = document.getElementById("wx-advice");
 
 const btnAdd = document.getElementById('btn-add');
 const btnCancel = document.getElementById('btn-cancel');
@@ -338,7 +352,7 @@ function sortPlants(plants){
     if(sortValue == "price_decrois"){
         return plants.sort((a, b)=> b.price - a.price);
     }
-    
+
     if(sortValue == "qnt_crois"){
         return plants.sort((a, b)=> a.quantity - b.quantity);
     }
@@ -371,7 +385,7 @@ function resetFilters() {
 }
 
 function applyKpis(){
-    const refs = plants.length;
+    const refs = plants.filter((plant) => plant.quantity > 0).length;
     kpiRefs.textContent = refs
 
     const qty = plants.reduce((sum, p) => sum + p.quantity, 0);
@@ -382,6 +396,67 @@ function applyKpis(){
 
     const criticalCount = plants.filter((p) => p.quantity <= 5).length;
     kpiCritical.textContent = criticalCount;
+}
+
+async function fillCitiesList(city) {
+    let data =  await getCityParams(city);
+    if(!data){
+        return
+    }
+    list.innerHTML = "";
+    data.forEach((city) => {
+        const option = document.createElement("option");
+        option.value = city.name;
+        list.append(option);
+    });
+}
+
+function showWeatherError(message) {
+    weatherError.textContent = message;
+    weatherError.hidden = false;
+    weatherResult.classList.add("hidden");
+}
+
+function getAdvice(temp, rain, wind) {
+    if (rain > 0)   return "Risque de pluie : réduire l'arrosage extérieur.";
+    if (temp >= 30) return "Forte chaleur : surveiller l'hydratation des plantes.";
+    if (temp <= 5)  return "Risque de gel : protéger les plantes fragiles.";
+    if (wind >= 30) return "Vent fort : abriter les jeunes plants.";
+    return "Conditions idéales : arrosez tôt le matin.";
+}
+
+async function setMeteoData(city) {
+    city = city.trim();
+
+    if (city === "") {
+        showWeatherError("Entrez une ville.");
+        return;
+    }
+
+    weatherResult.classList.add("hidden");
+    weatherLoader.hidden = false;
+    try {
+        const cityDetails = await getCityParams(city);
+        if (!cityDetails) {
+            showWeatherError("Ville introuvable. Vérifiez l'orthographe.");
+            return;
+        }
+        const w = await getMeteoData(cityDetails[0].latitude, cityDetails[0].longitude);
+        localStorage.setItem("city", cityDetails[0].name);
+        wxTemp.textContent = `${Math.round(w.temperature_2m)}°C`;
+        wxDesc.textContent = cityDetails[0].name;
+        wxWind.textContent = `${w.wind_speed_10m} km/h`;
+        wxRain.textContent = `${w.precipitation} mm`;
+        wxHum.textContent = `${w.relative_humidity_2m} %`;
+        wxAdvice.textContent = getAdvice(w.temperature_2m, w.precipitation, w.wind_speed_10m);
+        weatherError.hidden = true;
+        weatherResult.classList.remove("hidden");
+    } catch (error) {
+        console.error(error);
+        showWeatherError("Impossible de récupérer la météo. Vérifiez votre connexion.");
+    } finally {
+        weatherLoader.hidden = true;  
+    }
 }
 
 async function init(){
@@ -397,11 +472,9 @@ async function init(){
         }
     }
 
-    await getMeteoParams("Berlin");
-
     await appendCatExpo();
 
-    appendFilterCats()
+    appendFilterCats();
 
     showPlants(filtredPlants());
 
@@ -445,6 +518,18 @@ async function init(){
     sortSelect.addEventListener("change", () => showPlants(filtredPlants()));
 
     resetBtn.addEventListener("click", resetFilters);
+
+    cityInput.addEventListener("input", ()=> {
+        fillCitiesList(cityInput.value);
+    })
+
+    meteoSearch.addEventListener("click", ()=> {
+        setMeteoData(cityInput.value);
+    })
+
+    const savedCity = localStorage.getItem("city") || "Youssoufia";
+    cityInput.value = savedCity;
+    await setMeteoData(cityInput.value);
 }
 
 init();
