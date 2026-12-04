@@ -1,3 +1,4 @@
+import { getCityParams, getMeteoData } from "./api.js";
 import { appendCatExpo, loadPlants } from "./getData.js";
 
 let plants = [];
@@ -351,7 +352,7 @@ function sortPlants(plants){
     if(sortValue == "price_decrois"){
         return plants.sort((a, b)=> b.price - a.price);
     }
-    
+
     if(sortValue == "qnt_crois"){
         return plants.sort((a, b)=> a.quantity - b.quantity);
     }
@@ -397,30 +398,6 @@ function applyKpis(){
     kpiCritical.textContent = criticalCount;
 }
 
-async function getCityParams(city){
-    try{
-        const respons = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=5&language=en&format=json&countryCode=MA`);
-        if (!respons.ok) throw new Error("bad request");
-        let data = await respons.json();
-        console.log(data.results);
-        return data.results ;
-    }catch(error){
-        console.log(error.message);
-    }
-}
-
-async function getMeteoData(latitude,longitude){
-    try{
-        const respons = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,wind_speed_10m,precipitation,weather_code,relative_humidity_2m`);
-        if (!respons.ok) throw new Error("bad request");
-        const data = await respons.json();
-        console.log(data.current);
-        return data.current;
-    }catch(error){
-        console.error(error)
-    }
-}
-
 async function fillCitiesList(city) {
     let data =  await getCityParams(city);
     if(!data){
@@ -437,6 +414,7 @@ async function fillCitiesList(city) {
 function showWeatherError(message) {
     weatherError.textContent = message;
     weatherError.hidden = false;
+    weatherResult.classList.add("hidden");
 }
 
 function getAdvice(temp, rain, wind) {
@@ -447,36 +425,37 @@ function getAdvice(temp, rain, wind) {
     return "Conditions idéales : arrosez tôt le matin.";
 }
 
-async function setMeteoData(city = "Youssoufia") {
+async function setMeteoData(city) {
     city = city.trim();
+
     if (city === "") {
         showWeatherError("Entrez une ville.");
         return;
     }
 
+    weatherResult.classList.add("hidden");
     weatherLoader.hidden = false;
-    weatherResult.hidden = true;
     try {
         const cityDetails = await getCityParams(city);
         if (!cityDetails) {
             showWeatherError("Ville introuvable. Vérifiez l'orthographe.");
             return;
         }
-        weatherError.hidden = true;
-        weatherResult.hidden = false;
         const w = await getMeteoData(cityDetails[0].latitude, cityDetails[0].longitude);
-
+        localStorage.setItem("city", cityDetails[0].name);
         wxTemp.textContent = `${Math.round(w.temperature_2m)}°C`;
         wxDesc.textContent = cityDetails[0].name;
         wxWind.textContent = `${w.wind_speed_10m} km/h`;
         wxRain.textContent = `${w.precipitation} mm`;
         wxHum.textContent = `${w.relative_humidity_2m} %`;
         wxAdvice.textContent = getAdvice(w.temperature_2m, w.precipitation, w.wind_speed_10m);
+        weatherError.hidden = true;
+        weatherResult.classList.remove("hidden");
     } catch (error) {
         console.error(error);
         showWeatherError("Impossible de récupérer la météo. Vérifiez votre connexion.");
     } finally {
-        weatherLoader.hidden = true;     
+        weatherLoader.hidden = true;  
     }
 }
 
@@ -495,7 +474,7 @@ async function init(){
 
     await appendCatExpo();
 
-    appendFilterCats()
+    appendFilterCats();
 
     showPlants(filtredPlants());
 
@@ -548,7 +527,9 @@ async function init(){
         setMeteoData(cityInput.value);
     })
 
-    setMeteoData();
+    const savedCity = localStorage.getItem("city") || "Youssoufia";
+    cityInput.value = savedCity;
+    await setMeteoData(cityInput.value);
 }
 
 init();
