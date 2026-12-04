@@ -45,6 +45,9 @@ const wxRain = document.getElementById("wx-rain");
 const wxHum = document.getElementById("wx-hum");
 const wxAdvice = document.getElementById("wx-advice");
 
+const plantsLoader = document.getElementById("plants-loader");
+const plantsError = document.getElementById("plants-error");
+
 const btnAdd = document.getElementById('btn-add');
 const btnCancel = document.getElementById('btn-cancel');
 
@@ -499,18 +502,21 @@ async function init(){
         plants = JSON.parse(localStorage.getItem("plants"));
     }
     else {
+        plantsLoader.hidden = false;
         try {
             plants = await loadPlants();
             localStorage.setItem("plants", JSON.stringify(plants));
         } catch(error){
             console.log(error);
+            plantsError.hidden = false; 
+        } finally {
+            plantsLoader.hidden = true;
         }
     }
-
     await appendCatExpo();
-
+    
     appendFilterCats();
-
+    
     showPlants(filtredPlants());
     
     validFormInputs();
