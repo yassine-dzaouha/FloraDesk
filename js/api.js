@@ -10,3 +10,14 @@ export async function getCityParams(city){
     }
 }
 
+export async function getMeteoData(latitude,longitude){
+    try{
+        const respons = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,wind_speed_10m,precipitation,weather_code,relative_humidity_2m`);
+        if (!respons.ok) throw new Error("bad request");
+        const data = await respons.json();
+        console.log(data.current);
+        return data.current;
+    }catch(error){
+        console.error(error)
+    }
+}
